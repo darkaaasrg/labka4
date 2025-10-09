@@ -1,0 +1,496 @@
+openapi: 3.0.0
+info:
+  title: Vinyls and Cassettes API
+  version: 1.0.0
+  description: API для управління колекціями вінілових платівок та касет.
+servers:
+  - url: http://localhost:5000/api
+    description: Development Server
+
+# ----------------- ШЛЯХИ (ENDPOINTS) -----------------
+paths:
+  /health:
+    get:
+      summary: Перевірка стану системи
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "ok"
+
+  # ==================== ШЛЯХИ ДЛЯ ВІНІЛІВ ====================
+  /vinyls:
+    get:
+      summary: Отримати список усіх вінілів
+      responses:
+        '200':
+          description: Успішне отримання списку вінілів
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VinylResponse'
+    post:
+      summary: Створити нову вінілову платівку (CRUD: Create)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VinylCreateRequest'
+      responses:
+        '201':
+          description: Вініл успішно створений
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VinylResponse'
+        '400':
+          description: Некоректні або відсутні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /vinyls/{id}:
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+        description: ID вінілової платівки
+    get:
+      summary: Отримати деталі вінілу за ID (CRUD: Read)
+      responses:
+        '200':
+          description: Успішне отримання деталей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VinylResponse'
+        '404':
+          description: Вініл не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Повністю оновити існуючий вініл (CRUD: Update)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VinylCreateRequest'
+      responses:
+        '200':
+          description: Вініл успішно оновлений
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VinylResponse'
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Вініл не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Видалити вініл за ID (CRUD: Delete)
+      responses:
+        '204':
+          description: Вініл успішно видалений
+        '404':
+          description: Вініл не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /vinyls/{id}/reviews:
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+        description: ID вінілової платівки
+    get:
+      summary: Отримати відгуки для конкретного вінілу
+      responses:
+        '200':
+          description: Успішне отримання списку відгуків
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewResponse'
+    post:
+      summary: Додати новий відгук до вінілу
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreateRequest'
+      responses:
+        '200':
+          description: Успішне додавання відгуку. Повертає оновлений список.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          description: Некоректні дані відгуку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Вініл не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==================== ШЛЯХИ ДЛЯ КАСЕТ ====================
+  /cassettes:
+    get:
+      summary: Отримати список усіх касет
+      responses:
+        '200':
+          description: Успішне отримання списку касет
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CassetteResponse'
+    post:
+      summary: Створити нову касету (CRUD: Create)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CassetteCreateRequest'
+      responses:
+        '201':
+          description: Касета успішно створена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CassetteResponse'
+        '400':
+          description: Некоректні або відсутні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /cassettes/{id}:
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+        description: ID касети
+    get:
+      summary: Отримати деталі касети за ID (CRUD: Read)
+      responses:
+        '200':
+          description: Успішне отримання деталей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CassetteResponse'
+        '404':
+          description: Касету не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Повністю оновити існуючу касету (CRUD: Update)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CassetteCreateRequest'
+      responses:
+        '200':
+          description: Касета успішно оновлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CassetteResponse'
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Касету не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Видалити касету за ID (CRUD: Delete)
+      responses:
+        '204':
+          description: Касета успішно видалена
+        '404':
+          description: Касету не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /cassettes/{id}/reviews:
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+        description: ID касети
+    get:
+      summary: Отримати відгуки для конкретної касети
+      responses:
+        '200':
+          description: Успішне отримання списку відгуків
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewResponse'
+    post:
+      summary: Додати новий відгук до касети
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreateRequest'
+      responses:
+        '200':
+          description: Успішне додавання відгуку. Повертає оновлений список.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          description: Некоректні дані відгуку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Касету не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==================== ШЛЯХИ ДЛЯ ВІДГУКІВ (ЗАГАЛЬНІ) ====================
+  /reviews/{id}:
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+        description: ID відгуку
+    put:
+      summary: Оновити існуючий відгук
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewUpdateRequest'
+      responses:
+        '200':
+          description: Відгук успішно оновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          description: Некоректні дані відгуку
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Відгук не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Видалити відгук за ID
+      responses:
+        '204':
+          description: Відгук успішно видалено
+        '404':
+          description: Відгук не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+
+# ----------------- СХЕМИ (DTO) -----------------
+components:
+  schemas:
+    # 📌 ДЛЯ ВІНІЛІВ
+    VinylCreateRequest:
+      type: object
+      required:
+        - title
+        - artist
+        - genre
+        - country
+        - published
+        - price
+        - photo
+      properties:
+        title: { type: string, example: Back in Black }
+        artist: { type: string, example: AC/DC }
+        genre: { type: string, example: Hard Rock }
+        country: { type: string, example: Australia }
+        published: { type: string, example: "1980" }
+        price: { type: number, format: float, example: 55.50 }
+        photo: { type: string, example: backinblack.jpg }
+
+    VinylResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/VinylCreateRequest'
+      properties:
+        id: { type: string, description: Унікальний ID вінілу, example: v-98765 }
+        createdAt: { type: string, format: date-time, example: 2025-09-06T10:15:00Z }
+        updatedAt: { type: string, format: date-time, example: 2025-09-06T11:20:00Z }
+      required:
+        - id
+        - title
+        - artist
+        - price
+        - createdAt
+        - updatedAt
+
+    # 📌 ДЛЯ КАСЕТ
+    CassetteCreateRequest:
+      type: object
+      required:
+        - title
+        - artist
+        - genre
+        - country
+        - published
+        - price
+        - photo
+      properties:
+        title: { type: string, example: Dark Side of the Moon }
+        artist: { type: string, example: Pink Floyd }
+        genre: { type: string, example: Progressive Rock }
+        country: { type: string, example: UK }
+        published: { type: string, example: "1973" }
+        price: { \type: number, format: float, example: 39.00 }
+        photo: { type: string, example: dsom.jpg }
+
+    CassetteResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/CassetteCreateRequest'
+      properties:
+        id: { type: string, description: Унікальний ID касети, example: c-12345 }
+        createdAt: { type: string, format: date-time, example: 2025-09-06T10:15:00Z }
+        updatedAt: { type: string, format: date-time, example: 2025-09-06T11:20:00Z }
+      required:
+        - id
+        - title
+        - artist
+        - price
+        - createdAt
+        - updatedAt
+
+    # 📌 ДЛЯ ВІДГУКІВ
+    ReviewCreateRequest:
+      type: object
+      required:
+        - userId
+        - rating
+        - comment
+      properties:
+        userId: { type: string, description: ID користувача, example: user-1 }
+        rating: { type: integer, minimum: 1, maximum: 5, example: 5 }
+        comment: { type: string, example: Чудовий альбом! }
+
+    ReviewUpdateRequest:
+      type: object
+      required:
+        - rating
+        - comment
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5, example: 4 }
+        comment: { type: string, example: Трохи переоцінений, але норм. }
+
+    ReviewResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/ReviewCreateRequest'
+      properties:
+        id: { type: string, description: Унікальний ID відгуку, example: r-789 }
+        itemId: { type: string, description: ID пов'язаного товару, example: v-98765 } 
+        date: { type: string, format: date-time, example: 2025-09-07T12:00:00Z }
+      required:
+        - id
+        - userId
+        - rating
+        - comment
+        - itemId
+        - date
+
+    # 📌 ДЛЯ ПОМИЛОК
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - code
+      properties:
+        error: { type: string, description: Тип помилки, example: ValidationError }
+        code: { type: string, description: Код помилки, example: FIELD_IS_REQUIRED }
+        details:
+          type: array
+          description: Деталі, наприклад, список невалідних полів
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+
+    ErrorDetail:
+      type: object
+      properties:
+        field: { type: string, description: Назва поля, де помилка, example: title }
+        message: { type: string, description: Поле є обов'язковим }
